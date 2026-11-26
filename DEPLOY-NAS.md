@@ -41,7 +41,8 @@ What that buys you:
 | NAS with Docker + Compose | UGOS Pro: App Center → Docker. UGOS also ships Portainer on `:9000`; SSH is **off** by default (enable it in the control panel) |
 | RAM / disk | ~2 GB free RAM for the first build, ~4 GB disk |
 
-Placeholders used below: `<your-domain.com>` and `<nas-ip>`.
+Placeholders used below: `<your-domain.com>` and `<nas-ip>`. This deployment uses
+**`momkari.com`**, so read every `<your-domain.com>` as that.
 
 ---
 
@@ -55,6 +56,27 @@ Placeholders used below: `<your-domain.com>` and `<nas-ip>`.
 
 Optional but recommended: register/transfer the domain through **Cloudflare
 Registrar** so DNS and billing live in one place (sold at cost, no markup).
+
+### 1a. Buying a new domain at Cloudflare Registrar (no nameserver step)
+
+Buying *at* Cloudflare skips the migration above: a domain registered there is
+created directly on Cloudflare's nameservers, so the zone is already **Active**
+when the receipt arrives and there is nothing to copy anywhere.
+
+1. Dashboard → **Domain Registration → Register Domains** → search the name →
+   pick the number of years → fill in the contact data (ASCII only: no `ü`, no
+   `ç`) → pay. A `.com` runs at registry cost (~10–11 USD/year, same at
+   renewal); leave **Auto-renew** on.
+2. Open the **ICANN registrant verification** email and click the link. Until you
+   do, ICANN puts the domain on hold and swaps the nameservers for parking ones;
+   verifying restores them automatically.
+3. Optional: **DNS → Settings → Enable DNSSEC**.
+
+Two limits worth knowing before you pay: Cloudflare Registrar does not sell
+IDN/unicode names, and you cannot point the domain at another DNS provider while
+it lives there (that is the whole point). A country TLD such as `.ch` or `.es`
+has to be bought at a local registrar — and then you are back to copying
+nameservers, i.e. steps 1–3 above and a wait for **Active**.
 
 ---
 
@@ -265,6 +287,20 @@ curl -fsS http://127.0.0.1:5007/healthz          # ok
 curl -fsS https://<your-domain.com>/healthz      # ok
 curl -fsS https://<your-domain.com>/api/health   # {"status":"ok"}
 ```
+
+For the full sweep there is `scripts/verify-public.sh`: it checks the shell, both
+health probes, the illustrations (new one 200 with the right size, the old name
+404), that the bundle really carries the current frontend, the `http` → `https`
+redirect, HSTS and `www`. One line per check, non-zero exit if anything failed,
+so it is safe in a cron job or an uptime monitor:
+
+```bash
+./scripts/verify-public.sh                          # https://momkari.com
+./scripts/verify-public.sh http://<nas-ip>:5007      # the LAN, no TLS checks
+```
+
+Run it right after a deploy and again after purging the Cloudflare cache: if the
+bundle line says *parallax/crop antiguos*, the image is still the previous build.
 
 Then, in a private browser window: load the site, switch language, send the
 contact form, log in to the admin area.
