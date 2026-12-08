@@ -167,7 +167,7 @@ belong (old compose files, renamed components):
 ```bash
 cd ~/Projects/yoga-app
 rsync -a --delete \
-  --exclude '/.env' --exclude '/.git/' --exclude '/backups/' --exclude '.DS_Store' \
+  --include '/.env.example' --exclude '/.env*' --exclude '/.git/' --exclude '/backups/' --exclude '.DS_Store' \
   --exclude '/backend/backend' --exclude '/backend/api' \
   --exclude '/frontend/yoga-frontend/node_modules/' \
   --exclude '/frontend/yoga-frontend/dist/' --exclude '/frontend/yoga-frontend/.angular/' \
@@ -177,7 +177,10 @@ rsync -a --delete \
 Why those excludes are not cosmetic:
 
 - `/.env` holds the NAS secrets. Copying it from the Mac silently replaces the
-  database password of a *running* database with a different one.
+  database password of a *running* database with a different one. The pattern is
+  `/.env*` (with `.env.example` kept on purpose) because `--delete` also removes
+  hand-made copies such as `.env.save`: an excluded path is the only thing rsync
+  promises never to touch.
 - `dist/`, `.angular/` and `backend/backend` are host build output. The Mac is
   `arm64`, the NAS is `x86_64`: shipping them wastes 30+ MB and can mask a broken
   build (`exec format error` inside the container).
@@ -567,7 +570,7 @@ want to include the database in the check.
 | `relation "admins" does not exist` | `init.sql` only runs on an empty volume | `docker compose ... down` then remove the `db_data` volume, or apply `database/init.sql` by hand |
 | Backend restart loop with `JWT_SECRET must be configured` | `.env` missing or not loaded | Run compose from the folder that holds `.env` |
 | Container exits with `exec format error` | The image was built on a Mac (`arm64`) instead of the NAS (`amd64`) | Rebuild on the NAS, or `docker build --platform linux/amd64` (Appendix A) |
-| `cp: .env` overwrote the password and the API cannot log in | The Mac copy was synced over the NAS `.env` | Restore `.env` from the backup, or `ALTER USER` (row above); the rsync in 3b excludes `/.env` for this reason |
+| `cp: .env` overwrote the password and the API cannot log in | The Mac copy was synced over the NAS `.env` | Restore `.env` from the backup, or `ALTER USER` (row above); the rsync in 3b excludes `/.env*` for this reason |
 | `permission denied while trying to connect to the docker API at unix:///var/run/docker.sock` | Your SSH/cron user is not in the `docker` group | `sudo <command>`, or `sudo usermod -aG docker "$USER"` and log in again (step 3a) |
 | Contact form works but you get no email | By design: messages are stored only | Read them on the **Messages** page (`/admin/messages`) |
 

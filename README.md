@@ -55,7 +55,7 @@ push the current working tree there:
 
 ```bash
 rsync -a --delete \
-  --exclude '/.env' --exclude '/.env.bak-*' --exclude '/.git/' --exclude '/backups/' --exclude '.DS_Store' \
+  --include '/.env.example' --exclude '/.env*' --exclude '/.git/' --exclude '/backups/' --exclude '.DS_Store' \
   --exclude '/backend/backend' --exclude '/backend/api' \
   --exclude '/frontend/yoga-frontend/node_modules/' \
   --exclude '/frontend/yoga-frontend/dist/' --exclude '/frontend/yoga-frontend/.angular/' \
