@@ -48,8 +48,9 @@ Step-by-step runbook (DNS, tunnel, Access, backups, troubleshooting):
 **[DEPLOY-NAS.md](DEPLOY-NAS.md)**.
 
 The NAS share `docker` is mounted on this Mac at `/Volumes/docker`, so the
-deployment folder is `/Volumes/docker/yoga-app` (= `/volume1/docker/yoga-app` on
-the NAS). To push the current working tree there:
+deployment folder is `/Volumes/docker/yoga-app` (= `/volume3/docker/yoga-app` on
+the NAS: the volume number is set per machine and this NAS uses `volume3`). To
+push the current working tree there:
 
 ```bash
 rsync -a --delete \

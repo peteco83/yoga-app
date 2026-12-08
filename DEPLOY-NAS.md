@@ -110,8 +110,15 @@ nameservers, i.e. steps 1–3 above and a wait for **Active**.
 
 ## 3. Put the code on the NAS
 
-Both routes end at the same place: `/volume1/docker/yoga-app` with a filled-in
+Both routes end at the same place: `/volume3/docker/yoga-app` with a filled-in
 `.env`. Pick one.
+
+> The volume number belongs to the NAS, it is not a constant: this one keeps its
+> Docker folder on **`volume3`** (UGOS, `DXP2800`), so the `/volume3/...` paths
+> below are literal. On a NAS that stores Docker on the first volume, read
+> `volume1` instead — check with `df -h /` or by looking at the share's path in
+> the NAS UI before copying anything. A `docker compose build` run from the
+> wrong volume still succeeds; it just builds a folder nothing is serving.
 
 ### 3a. From a shell on the NAS (git)
 
@@ -124,8 +131,8 @@ nc -z <nas-ip> 22 && echo "ssh is open"
 
 ```bash
 ssh <user>@<nas-ip>
-sudo mkdir -p /volume1/docker
-cd /volume1/docker
+sudo mkdir -p /volume3/docker
+cd /volume3/docker
 git clone https://github.com/peteco83/yoga-app.git
 cd yoga-app
 ```
@@ -152,7 +159,7 @@ it appears as `/Volumes/docker`, so this folder *is* the NAS folder:
 
 | On the Mac | On the NAS |
 | --- | --- |
-| `/Volumes/docker/yoga-app` | `/volume1/docker/yoga-app` |
+| `/Volumes/docker/yoga-app` | `/volume3/docker/yoga-app` |
 
 Push the working tree over and let `rsync --delete` remove files that no longer
 belong (old compose files, renamed components):
@@ -224,7 +231,7 @@ openssl rand -base64 32 | tr -d '/+=' | cut -c1-32
 ## 4. First start
 
 ```bash
-cd /volume1/docker/yoga-app
+cd /volume3/docker/yoga-app
 docker compose -f docker-compose.production.yml up -d --build
 ```
 
@@ -388,8 +395,19 @@ Optional extras: **Bots → Bot Fight Mode** on, **Security Level: Medium**.
 **Deploy an update**
 
 ```bash
-cd /volume1/docker/yoga-app
+cd /volume3/docker/yoga-app
 ./scripts/redeploy.sh          # git pull + rebuild + restart + prune
+```
+
+A folder pushed over SMB has no `.git`, so `redeploy.sh` just builds what is
+already there. For a change that only touches the frontend, skip the full stack
+(postgres, the API and the tunnel are left alone, downtime is one nginx restart):
+
+```bash
+cd /volume3/docker/yoga-app
+sudo docker compose -f docker-compose.production.yml build frontend
+sudo docker compose -f docker-compose.production.yml up -d frontend
+curl -s http://127.0.0.1:5007 | grep -o 'main-[A-Z0-9]*\.js'   # a fresh hash
 ```
 
 Only the containers whose files changed are rebuilt; downtime is a few seconds.
@@ -412,7 +430,7 @@ docker compose -f docker-compose.production.yml logs -f --tail=100 cloudflared f
 Nightly cron on the NAS (`crontab -e`):
 
 ```cron
-30 3 * * * cd /volume1/docker/yoga-app && ./scripts/backup-db.sh >> backups/backup.log 2>&1
+30 3 * * * cd /volume3/docker/yoga-app && ./scripts/backup-db.sh >> backups/backup.log 2>&1
 ```
 
 Copy `backups/` somewhere off the NAS regularly (another disk, Backblaze B2,
