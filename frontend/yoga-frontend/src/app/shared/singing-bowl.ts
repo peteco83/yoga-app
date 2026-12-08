@@ -39,17 +39,31 @@ const DETUNE = 0.0035;
 /** Strikes allowed to ring at once, so a frantic tapper cannot clip the mix. */
 const MAX_VOICES = 3;
 
-let pending: Promise<BowlVoice | undefined> | undefined;
+let voice: BowlVoice | undefined;
 
 /** Reads the saved preference; safe to call before the AudioContext exists. */
 export function bowlStartsMuted(): boolean {
   return typeof window === 'undefined' ? false : readMuted();
 }
 
-/** Loads (once) the bowl voice; resolves to `undefined` if WebAudio is missing. */
-export function loadBowlSound(): Promise<BowlVoice | undefined> {
-  pending ??= createBowl().catch(() => undefined);
-  return pending;
+/**
+ * Builds (once) the bowl voice and hands it back synchronously.
+ *
+ * Synchronous on purpose: Safari only unlocks audio when the AudioContext is
+ * built and resumed inside the gesture itself, and the caller is a pointerdown
+ * or a click handler. A failure (no WebAudio, too many contexts) is not cached,
+ * so the next tap tries again instead of the bowl staying mute for the visit.
+ */
+export function bowlVoice(): BowlVoice | undefined {
+  if (!voice) {
+    try {
+      voice = createBowl();
+    } catch {
+      // Retried on the next tap rather than remembered as a failure.
+      return undefined;
+    }
+  }
+  return voice;
 }
 
 type AudioContextCtor = typeof AudioContext;
@@ -104,7 +118,7 @@ function impulse(context: AudioContext, seconds: number): AudioBuffer {
   return buffer;
 }
 
-async function createBowl(): Promise<BowlVoice | undefined> {
+function createBowl(): BowlVoice | undefined {
   const Ctor = audioContextCtor();
   if (!Ctor) {
     return undefined;
@@ -139,12 +153,13 @@ async function createBowl(): Promise<BowlVoice | undefined> {
   let ringing = 0;
 
   const strike = (delay = 0): void => {
-    if (muted || ringing >= MAX_VOICES) {
-      return;
-    }
-    // Safari and Chrome both need the context nudged inside the gesture.
+    // The gesture that asks for a note is also the one that unlocks audio, so
+    // the context is woken before anything can return early.
     if (context.state === 'suspended') {
       void context.resume();
+    }
+    if (muted || ringing >= MAX_VOICES) {
+      return;
     }
 
     const start = context.currentTime + Math.max(0, delay);

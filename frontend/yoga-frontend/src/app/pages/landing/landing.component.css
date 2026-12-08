@@ -59,6 +59,12 @@
   overflow: hidden;
 }
 
+/* The bowl drawn in the hero artwork is pressable: the scene marks the host
+   while the pointer is over it, so the hero can say click without a reticle. */
+.landing__hero:has(app-hero-scene.is-bowl-hover) {
+  cursor: pointer;
+}
+
 /* The hero photograph is rendered by the Three.js scene (app-hero-scene),
    which sits on its own layer behind the overlay and the copy. */
 @keyframes hero-blob-float {
@@ -129,6 +135,33 @@
   }
 }
 
+/*
+ * She holds the bowl at ~69% of the hero, right where a centred copy column
+ * drops the CTA on top of the bronze: the cue ring vanished behind the button
+ * and pressing the bowl opened the trial-class link instead of ringing it.
+ * Flex centring splits the leftover space, so half of this margin becomes a
+ * lift: the copy clears the bronze and the bowl stays visible, and pressable,
+ * underneath. Phones keep the layout they already had, the copy there sitting
+ * above the bowl.
+ */
+@media (min-width: 641px) {
+  .landing__hero-content {
+    margin-bottom: min(320px, 38vh);
+  }
+}
+
+/* Short laptop screens: the copy is the same height in a shorter hero, so it
+   gives up a little padding to keep the gap over the bronze. */
+@media (min-width: 641px) and (max-height: 800px) {
+  .landing__hero-content {
+    padding-block: 1rem;
+  }
+
+  .landing__hero-content p {
+    margin-top: 1rem;
+  }
+}
+
 .landing__hero-content h1 {
   font-family: 'Montserrat', 'Segoe UI', sans-serif;
   font-size: clamp(3rem, 7vw, 5rem);
@@ -170,13 +203,6 @@
   font-size: 0.68rem;
   letter-spacing: 2.5px;
   text-transform: uppercase;
-}
-
-/* Second line of the hero hint: invites the visitor to ring the bowl. */
-.landing__scroll-label--hint {
-  font-size: 0.6rem;
-  letter-spacing: 2px;
-  opacity: 0.68;
 }
 
 .landing__scroll-dot {

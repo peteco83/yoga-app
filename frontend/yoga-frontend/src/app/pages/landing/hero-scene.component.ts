@@ -9,11 +9,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 import type * as Three from 'three';
 import { loadMotion } from '../../shared/motion';
-import { bowlStartsMuted, loadBowlSound, type BowlVoice } from '../../shared/singing-bowl';
+import { bowlStartsMuted, bowlVoice } from '../../shared/singing-bowl';
 
 const HERO_IMAGE = '/assets/images/hero-kids-meditation.webp';
+/** Aspect ratio of the artwork above (1536 x 1024). */
+const HERO_IMAGE_ASPECT = 1536 / 1024;
 
 /**
  * Singing bowl measured on hero-kids-meditation.webp (uv, bottom-left origin;
@@ -44,6 +47,96 @@ const BOWL_BODY = { x: 0.527, y: 0.316 };
 const BOWL_BODY_RADIUS = { x: 0.105, y: 0.075 };
 const BOWL_RIM = { x: 0.526, y: 0.364 };
 const BOWL_RIM_RADIUS = { x: 0.104, y: 0.0305 };
+
+/** Session flag: the visitor already rang the bowl, so the cue has done its job. */
+const CUE_KEY = 'momkari:bowl-cue';
+/** Scroll progress at which the hero starts to dissolve; the cue leaves with it. */
+const CUE_SCROLL_LIMIT = 0.06;
+
+function cueAlreadySeen(): boolean {
+  try {
+    return window.sessionStorage.getItem(CUE_KEY) === '1';
+  } catch {
+    // Storage disabled (private mode, SSR): treat it as a first visit.
+    return false;
+  }
+}
+
+/**
+ * The inverse of bowlDistance(): where BOWL_UV lands on the hero box, as
+ * fractions of its width and height (top-left origin), for the current camera.
+ *
+ * Pointer parallax is left out on purpose — it only ever nudges the bowl by a
+ * little over one percent — but the scroll dolly, the vertical drift and the
+ * cover crop all have to be undone, or the cue would slide off the bronze as
+ * soon as the visitor scrolls the pinned hero.
+ */
+function bowlAnchorFraction(
+  rect: { width: number; height: number },
+  progress: number,
+): { x: number; y: number } {
+  const scroll = Math.min(1, Math.max(0, progress));
+  const eased = scroll * scroll * (3 - 2 * scroll);
+  const zoom = 1.16 + (0.98 - 1.16) * eased;
+
+  const uvX = (BOWL_UV.x - 0.5) * zoom + 0.5;
+  const uvY = (BOWL_UV.y - scroll * 0.04 - 0.5) * zoom + 0.5;
+
+  const screenAspect = rect.width / Math.max(1, rect.height);
+  const ratio = { x: 1, y: 1 };
+  if (screenAspect > HERO_IMAGE_ASPECT) {
+    ratio.y = HERO_IMAGE_ASPECT / screenAspect;
+  } else {
+    ratio.x = screenAspect / HERO_IMAGE_ASPECT;
+  }
+
+  // coverUv() in the shader takes screen space into the texture, so walking the
+  // other way — from the artwork to the screen — has to divide by the ratio.
+  return { x: (uvX - 0.5) / ratio.x + 0.5, y: 1 - ((uvY - 0.5) / ratio.y + 0.5) };
+}
+
+/**
+ * How far a pointer sits from the girl's bowl, in image heights. Mirrors
+ * coverUv() + toImageSpace() from the shader (and stays the inverse of
+ * bowlAnchorFraction()), so the DOM hit area, the cue ring and the GLSL glow
+ * all agree on where the bronze is at any crop and any scroll depth.
+ *
+ * Pointer parallax is left out here too: it moves the picture by little over
+ * one percent, far less than the difference between a tap on the bowl and one
+ * next to it.
+ */
+function bowlHitDistance(
+  rect: { left: number; top: number; width: number; height: number },
+  clientX: number,
+  clientY: number,
+  progress: number,
+): number {
+  if (rect.width < 1 || rect.height < 1) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  const screenAspect = rect.width / rect.height;
+  const scroll = Math.min(1, Math.max(0, progress));
+  const eased = scroll * scroll * (3 - 2 * scroll);
+  const zoom = 1.16 + (0.98 - 1.16) * eased;
+
+  let uvX = (clientX - rect.left) / rect.width;
+  let uvY = 1 - (clientY - rect.top) / rect.height;
+  uvX = (uvX - 0.5) / zoom + 0.5;
+  uvY = (uvY - 0.5) / zoom + 0.5;
+  uvY += scroll * 0.04;
+
+  const ratio = { x: 1, y: 1 };
+  if (screenAspect > HERO_IMAGE_ASPECT) {
+    ratio.y = HERO_IMAGE_ASPECT / screenAspect;
+  } else {
+    ratio.x = screenAspect / HERO_IMAGE_ASPECT;
+  }
+
+  const coveredX = (uvX - 0.5) * ratio.x + 0.5;
+  const coveredY = (uvY - 0.5) * ratio.y + 0.5;
+  return Math.hypot((coveredX - BOWL_UV.x) * HERO_IMAGE_ASPECT, coveredY - BOWL_UV.y);
+}
 
 const VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
@@ -311,11 +404,24 @@ const FRAGMENT_SHADER = /* glsl */ `
 
 @Component({
   selector: 'app-hero-scene',
-  imports: [NgOptimizedImage],
+  imports: [NgOptimizedImage, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <img class="hero-scene__fallback" [ngSrc]="heroImage" alt="" fill priority sizes="100vw" />
     <canvas #canvas class="hero-scene__canvas" aria-hidden="true"></canvas>
+    @if (!cueSeen()) {
+      <div class="hero-scene__cue">
+        <span class="hero-scene__ring" aria-hidden="true"></span>
+        <span class="hero-scene__ring hero-scene__ring--late" aria-hidden="true"></span>
+        <button type="button" class="hero-scene__pill" (click)="strike()">
+          <svg class="hero-scene__tap" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="2.2" />
+            <path d="M7.7 16.3a6.1 6.1 0 0 1 0-8.6M16.3 7.7a6.1 6.1 0 0 1 0 8.6" />
+          </svg>
+          <span>{{ 'LANDING.BOWL_HINT' | translate }}</span>
+        </button>
+      </div>
+    }
   `,
   styles: `
     :host {
@@ -350,6 +456,180 @@ const FRAGMENT_SHADER = /* glsl */ `
     :host(.is-ready) .hero-scene__canvas {
       opacity: 1;
     }
+
+    /* --- The cue: rings breathing out of the bronze, and what they mean ------ */
+    .hero-scene__cue {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 600ms ease;
+      /* Backwards only: once it has played, the scroll fade above can win. */
+      animation: hero-cue-in 900ms ease 1.2s backwards;
+    }
+
+    /* The pinned hero moves the camera rather than the page, so the cue steps
+       aside on its own as soon as the copy starts to lift. */
+    :host(.is-cue-past-hero) .hero-scene__cue {
+      opacity: 0;
+    }
+
+    .hero-scene__ring {
+      position: absolute;
+      /* Written by placeCue() from BOWL_UV; these are the desktop defaults. */
+      left: var(--bowl-cue-x, 53.1%);
+      top: var(--bowl-cue-y, 69.2%);
+      width: 15rem;
+      height: 15rem;
+      margin: -7.5rem 0 0 -7.5rem;
+      border: 2px solid rgba(255, 251, 245, 0.9);
+      border-radius: 50%;
+      /* The landing lays a pale wash over the scene, so the ring reads best as
+         light: warm white for the line, with a plum hairline to hold its edge
+         against the palest part of the artwork. */
+      box-shadow:
+        0 0 0 1px rgba(140, 61, 116, 0.34),
+        0 0 1.6rem rgba(255, 186, 112, 0.45),
+        inset 0 0 1.2rem rgba(255, 200, 140, 0.32);
+      opacity: 0;
+      transform: scale(0.55);
+      animation: hero-cue-ring 3.6s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+    }
+
+    .hero-scene__ring--late {
+      animation-delay: 1.8s;
+    }
+
+    .hero-scene__pill {
+      position: absolute;
+      left: var(--bowl-cue-x, 53.1%);
+      top: var(--bowl-cue-y, 69.2%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      min-height: 2.1rem;
+      padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+      border: 1px solid rgba(165, 79, 139, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 0 0.4rem 1.2rem rgba(92, 75, 107, 0.16);
+      color: #8c3d74;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      line-height: 1;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      pointer-events: auto;
+      transform: translate(-50%, 6.4rem);
+      transition:
+        background-color 200ms ease,
+        box-shadow 200ms ease;
+    }
+
+    .hero-scene__pill:hover,
+    .hero-scene__pill:focus-visible {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 0.5rem 1.5rem rgba(92, 75, 107, 0.24);
+    }
+
+    .hero-scene__pill:focus-visible {
+      outline: 2px solid rgba(165, 79, 139, 0.6);
+      outline-offset: 3px;
+    }
+
+    .hero-scene__tap {
+      width: 0.95rem;
+      height: 0.95rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      animation: hero-cue-tap 3.6s ease-in-out infinite;
+    }
+
+    .hero-scene__tap circle {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    @keyframes hero-cue-in {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes hero-cue-ring {
+      0% {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+      18% {
+        opacity: 0.8;
+      }
+      70% {
+        opacity: 0.18;
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.35);
+      }
+    }
+
+    @keyframes hero-cue-tap {
+      0%,
+      55%,
+      100% {
+        transform: scale(1);
+        opacity: 0.75;
+      }
+      25% {
+        transform: scale(1.18);
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-scene__ring {
+        width: 11rem;
+        height: 11rem;
+        margin: -5.5rem 0 0 -5.5rem;
+      }
+
+      /* Phones stack the copy right over the bronze and leave no room under the
+         trial-class button, so the label waits in the air under the nav and the
+         ring alone points at the bowl. */
+      .hero-scene__pill {
+        left: 50%;
+        top: 2.2rem;
+        transform: translateX(-50%);
+        min-height: 2.5rem;
+        font-size: 0.66rem;
+        letter-spacing: 0.14em;
+        padding: 0.45rem 0.9rem 0.45rem 0.78rem;
+      }
+    }
+
+    /* Reduced motion: the cue stays put and simply tells the truth. */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-scene__cue,
+      .hero-scene__ring,
+      .hero-scene__tap {
+        animation: none;
+      }
+
+      .hero-scene__ring {
+        opacity: 0.5;
+        transform: scale(1);
+      }
+    }
   `,
 })
 export class HeroSceneComponent {
@@ -358,13 +638,17 @@ export class HeroSceneComponent {
   /** The bowl's sound preference; the toggle itself lives in the landing hero. */
   readonly soundMuted = signal(false);
 
+  /** True once the bowl has been rung: the cue is retired for the rest of the visit. */
+  protected readonly cueSeen = signal(cueAlreadySeen());
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly destroyRef = inject(DestroyRef);
 
   private disposeScene: (() => void) | undefined;
   private destroyed = false;
-  private bowlLoading: Promise<BowlVoice | undefined> | undefined;
+  /** Set by the live scene, so the cue can ring the bowl on the tidiest frame. */
+  private requestStrike: (() => void) | undefined;
 
   /** 0 → 1 progress, written by the pinned hero timeline in the landing page. */
   private progress = 0;
@@ -372,6 +656,14 @@ export class HeroSceneComponent {
   constructor() {
     afterNextRender(() => {
       this.soundMuted.set(bowlStartsMuted());
+      this.attachBowlTap();
+
+      // The cue also has to sit right when WebGL is unavailable and the static
+      // fallback image is all that shows, so it measures the hero on its own.
+      const cueObserver = new ResizeObserver(() => this.placeCue());
+      cueObserver.observe(this.host.nativeElement);
+      this.destroyRef.onDestroy(() => cueObserver.disconnect());
+
       void this.initScene();
     });
 
@@ -383,18 +675,79 @@ export class HeroSceneComponent {
 
   setScrollProgress(progress: number): void {
     this.progress = Math.min(1, Math.max(0, progress));
+    this.placeCue();
   }
 
-  /** Mutes the bowl (or brings it back); the click is also the unlock gesture. */
+  /** Rings the bowl; the touch itself is handled by attachBowlTap(). */
+  strike(): void {
+    bowlVoice()?.strike();
+    this.requestStrike?.();
+    this.dismissCue();
+  }
+
+  /**
+   * Mutes the bowl (or brings it back). Bringing it back rings it once: the
+   * click is the unlock gesture, and silence would read as a broken button.
+   */
   toggleSound(): void {
     const muted = !this.soundMuted();
     this.soundMuted.set(muted);
-    void this.bowl().then((bowl) => bowl?.setMuted(muted));
+    bowlVoice()?.setMuted(muted);
+    if (!muted) {
+      this.strike();
+    }
   }
 
-  private bowl(): Promise<BowlVoice | undefined> {
-    this.bowlLoading ??= loadBowlSound();
-    return this.bowlLoading;
+  /**
+   * Pressing the bronze rings the bowl. It lives out here, on the window, so
+   * the bowl still answers when the scene never starts — reduced motion, or a
+   * browser without WebGL, where the static artwork is all that shows.
+   */
+  private attachBowlTap(): void {
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      // The cue pill and the sound toggle ring it themselves.
+      if (target?.closest('a, button, input, select, textarea')) {
+        return;
+      }
+      const rect = this.host.nativeElement.getBoundingClientRect();
+      if (bowlHitDistance(rect, event.clientX, event.clientY, this.progress) < BOWL_STRIKE_RADIUS) {
+        this.strike();
+      }
+    };
+
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    this.destroyRef.onDestroy(() => window.removeEventListener('pointerdown', onPointerDown));
+  }
+
+  /**
+   * Rests the cue on the bronze and lets it go once the hero starts to dissolve.
+   * Both are written straight to the element: they follow the scroll frame by
+   * frame, so they must not drag the landing page through change detection.
+   */
+  private placeCue(): void {
+    const host = this.host.nativeElement;
+    const rect = host.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) {
+      return;
+    }
+
+    const anchor = bowlAnchorFraction(rect, this.progress);
+    host.style.setProperty('--bowl-cue-x', `${(anchor.x * 100).toFixed(2)}%`);
+    host.style.setProperty('--bowl-cue-y', `${(anchor.y * 100).toFixed(2)}%`);
+    host.classList.toggle('is-cue-past-hero', this.progress >= CUE_SCROLL_LIMIT);
+  }
+
+  private dismissCue(): void {
+    if (this.cueSeen()) {
+      return;
+    }
+    this.cueSeen.set(true);
+    try {
+      window.sessionStorage.setItem(CUE_KEY, '1');
+    } catch {
+      // Storage disabled: the cue simply greets the visitor again next time.
+    }
   }
 
   private async initScene(): Promise<void> {
@@ -484,71 +837,34 @@ export class HeroSceneComponent {
     resizeObserver.observe(host);
     resize();
 
-    // Mirrors coverUv() + toImageSpace() from the shader, so the DOM pointer and
-    // the GLSL glow agree on where the bowl sits on screen at any scroll depth.
-    const bowlDistance = (event: PointerEvent) => {
-      const rect = host.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) {
-        return Number.POSITIVE_INFINITY;
-      }
-
-      const aspect =
-        uniforms.uImageResolution.value.x / Math.max(1, uniforms.uImageResolution.value.y);
-      const screenAspect = rect.width / rect.height;
-      const scroll = Math.min(1, Math.max(0, this.progress));
-      const eased = scroll * scroll * (3 - 2 * scroll);
-      const zoom = 1.16 + (0.98 - 1.16) * eased;
-
-      let uvX = (event.clientX - rect.left) / rect.width;
-      let uvY = 1 - (event.clientY - rect.top) / rect.height;
-      uvX = (uvX - 0.5) / zoom + 0.5;
-      uvY = (uvY - 0.5) / zoom + 0.5;
-      uvX += uniforms.uPointer.value.x * 0.012;
-      uvY += uniforms.uPointer.value.y * 0.012;
-      uvY += scroll * 0.04;
-
-      const ratio = { x: 1, y: 1 };
-      if (screenAspect > aspect) {
-        ratio.y = aspect / screenAspect;
-      } else {
-        ratio.x = screenAspect / aspect;
-      }
-
-      const coveredX = (uvX - 0.5) * ratio.x + 0.5;
-      const coveredY = (uvY - 0.5) * ratio.y + 0.5;
-      return Math.hypot((coveredX - BOWL_UV.x) * aspect, coveredY - BOWL_UV.y);
-    };
+    // The hit test is shared with the tap listener on the component, so the
+    // glow and the note always agree on where the bronze is.
+    const bowlDistance = (event: PointerEvent) =>
+      bowlHitDistance(host.getBoundingClientRect(), event.clientX, event.clientY, this.progress);
 
     const pointerTarget = { x: 0, y: 0 };
     let elapsed = 0;
     let hoverTarget = 0;
     let strikeAt = -STRIKE_DURATION;
 
+    // The cue is a real button, so it rings the bowl through this same clock.
+    this.requestStrike = () => {
+      strikeAt = elapsed;
+    };
+
     const onPointerMove = (event: PointerEvent) => {
       pointerTarget.x = event.clientX / window.innerWidth - 0.5;
       pointerTarget.y = 0.5 - event.clientY / window.innerHeight;
       hoverTarget = bowlDistance(event) < BOWL_HOVER_RADIUS ? 1 : 0;
+      // The scene sits behind the pointer, so the cursor is styled by the hero.
+      host.classList.toggle('is-bowl-hover', hoverTarget === 1);
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-
-    // Touching the girl's bowl makes it ring; anywhere else on the page does not.
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      if (target?.closest('a, button, input, select, textarea')) {
-        return;
-      }
-      if (bowlDistance(event) < BOWL_STRIKE_RADIUS) {
-        strikeAt = elapsed;
-        // The note starts with the touch: nothing in the picture has to reach
-        // the bowl first.
-        void this.bowl().then((bowl) => bowl?.strike());
-      }
-    };
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
 
     // A cancelled gesture (finger lifted elsewhere, scroll takeover) drops the invite.
     const onGestureCancel = () => {
       hoverTarget = 0;
+      host.classList.remove('is-bowl-hover');
     };
     window.addEventListener('pointercancel', onGestureCancel, { passive: true });
 
@@ -615,15 +931,15 @@ export class HeroSceneComponent {
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointercancel', onGestureCancel);
       gsap.ticker.remove(tick);
       introTween.kill();
+      this.requestStrike = undefined;
       geometry.dispose();
       material.dispose();
       texture.dispose();
       renderer.dispose();
-      host.classList.remove('is-ready');
+      host.classList.remove('is-ready', 'is-bowl-hover', 'is-cue-past-hero');
     };
   }
 }
