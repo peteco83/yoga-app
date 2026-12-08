@@ -37,7 +37,8 @@ cd backend && go test ./...     # middleware, CORS and helper functions
 
 ## Production
 
-Everything runs on the NAS and is exposed only through a Cloudflare Tunnel:
+Live at **https://momkari.com**. Everything runs on the NAS and is exposed only
+through a Cloudflare Tunnel:
 
 ```bash
 cp .env.example .env     # fill in passwords, JWT secret, tunnel token
@@ -70,8 +71,9 @@ Helper scripts:
 | --- | --- |
 | `scripts/redeploy.sh` | pull, rebuild and restart the stack |
 | `scripts/backup-db.sh` | nightly `pg_dump` with retention |
-| `scripts/set-admin-password.sh` | replace the seeded admin password |
+| `scripts/set-admin-password.sh` | replace the seeded admin password (`--create` adds the row if missing) |
 | `scripts/rotate-secrets.sh` | new `JWT_SECRET` and/or `POSTGRES_PASSWORD`, verified |
+| `scripts/verify-public.sh` | walk the public site and report pass/fail per check |
 
 ## Checks
 

@@ -320,9 +320,23 @@ contact form, log in to the admin area.
 with the internet.
 
 ```bash
-./scripts/set-admin-password.sh
-# another account: ./scripts/set-admin-password.sh <username>
+./scripts/set-admin-password.sh            # changes "admin"
+./scripts/set-admin-password.sh <username> # changes another account
+./scripts/set-admin-password.sh --create   # creates "admin" if it is missing
 ```
+
+**If it answers `no admin named 'admin'`,** the `admins` table is empty: `init.sql`
+only runs against an empty volume, so a database created by an older compose file
+never got the seeded row. No password can work in that state, and `/api/login`
+answers the same `401 Invalid credentials` for an unknown user as for a wrong
+password, so the two are indistinguishable from outside. Create the row:
+
+```bash
+sudo ./scripts/set-admin-password.sh --create
+```
+
+`--create` runs an upsert (`INSERT … ON CONFLICT (username) DO UPDATE`), so it is
+equally safe on a database that does have the row.
 
 You choose the password there — nothing is hardcoded. It is read twice with
 hidden input, must be at least 12 characters, and any character is fine
@@ -385,6 +399,22 @@ Notes:
   **Method** `equals` `POST`
 - Rate: `10` requests per `1 minute`, counting by **IP**
 - Action: **Block**, duration `10 minutes`
+
+The stack also throttles the same endpoint at the origin
+(`frontend/yoga-frontend/nginx.conf`): `limit_req_zone … rate=10r/m` keyed on the
+visitor address, `burst=5`, answering `429`. It is not a copy of the rule above —
+the WAF only sees traffic that reaches Cloudflare, while the nginx limiter also
+covers a client on the LAN and keeps working if the free rule was never created
+or gets removed. To confirm it from the outside:
+
+```bash
+for i in $(seq 1 10); do
+  curl -s -o /dev/null -w '%{http_code} ' -X POST https://<your-domain.com>/api/login \
+    -H 'Content-Type: application/json' -d '{"username":"admin","password":"x"}'
+done; echo
+```
+
+The first five or six answer `401`; the rest answer `429`.
 
 Optional extras: **Bots → Bot Fight Mode** on, **Security Level: Medium**.
 
@@ -493,7 +523,13 @@ want to include the database in the check.
 - [ ] Cloudflare SSL/TLS mode is **Full**, *Always Use HTTPS* and *HSTS* on.
 - [ ] Seeded `admin` / `admin123` password replaced (step 6).
 - [ ] Cloudflare Access in front of `login`, `admin`, `admin/messages`.
-- [ ] Rate limiting rule on `POST /api/login`.
+- [ ] Rate limiting rule on `POST /api/login` at the edge (§8) **and** the nginx
+      limiter shipped in `frontend/yoga-frontend/nginx.conf` (10 attempts/minute
+      per visitor, `429` after a burst of 5).
+- [ ] Known trade-off: the admin JWT lives in `localStorage`
+      (`src/app/services/auth.service.ts`), so an XSS could read it. The strict
+      `script-src 'self'` CSP in `security-headers.conf` is what keeps that door
+      shut — do not loosen it.
 - [ ] Nightly backups running, with a copy off the NAS.
 - [ ] 2FA on the Cloudflare account (it also protects your DNS).
 - [ ] `docker compose -f docker-compose.production.yml ps` shows no service with
@@ -511,7 +547,8 @@ want to include the database in the check.
 | Error `1033` from Cloudflare | The tunnel has no healthy connector | `docker compose ... logs cloudflared` |
 | Error `526` | SSL/TLS mode is *Full (strict)* but the origin is HTTP | Set **Full** |
 | `ERR_TOO_MANY_REDIRECTS` | Mode *Flexible* combined with *Always Use HTTPS* | Set **Full** |
-| Login always answers *Invalid credentials* | The seeded hash was replaced by hand | `./scripts/set-admin-password.sh` |
+| Login always answers *Invalid credentials* | The seeded hash was replaced by hand, **or** the `admins` row does not exist at all (`init.sql` only runs on an empty volume) | `./scripts/set-admin-password.sh`; if it reports no such user, `./scripts/set-admin-password.sh --create` |
+| Login form answers `429` | Working as intended: the nginx limiter (§8) allows a burst of 5 then 10/minute per visitor, and the WAF rule blocks the IP for 10 minutes | Wait a minute; if it persists, check for a password manager retrying in a loop |
 | Login shows *Unable to log in. Please try again.* and DevTools show `403 Forbidden` (empty body) on `POST /api/login` | Browsers send `Origin` even to the API of the same origin, and the CORS middleware refuses any origin it does not know. Images built before the `ignoreSameOriginHeader` fix (`backend/main.go`) reject every browser login; `curl` works because it sends no `Origin` | Rebuild the API (`docker compose ... up -d --build backend`), or add the origin: `ALLOWED_ORIGINS=http://<nas-ip>:5007` in `.env` + `up -d --no-deps backend` |
 | `password authentication failed for user` in the API logs | `POSTGRES_PASSWORD` was changed after the volume was created — Postgres only reads it on first init | `./scripts/rotate-secrets.sh db` runs the `ALTER USER` for you; recreating the volume (`... down -v`) also works but loses the data |
 | Old page after a deploy | Browser or Cloudflare cache | Purge Cloudflare cache; hard reload (`index.html` is `no-cache`) |
