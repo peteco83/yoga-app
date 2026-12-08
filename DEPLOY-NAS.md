@@ -338,6 +338,17 @@ sudo ./scripts/set-admin-password.sh --create
 `--create` runs an upsert (`INSERT … ON CONFLICT (username) DO UPDATE`), so it is
 equally safe on a database that does have the row.
 
+**No shell on the NAS?** With SSH off and only the UGOS Docker app at hand, open
+the *Terminal* of the `postgres` container and paste this, replacing the password
+(the `$$…$$` quoting keeps any character safe):
+
+```bash
+psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto; INSERT INTO admins (username, password_hash) VALUES ($$admin$$, crypt($$Tu-Clave-Segura-123$$, gen_salt($$bf$$, 10))) ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash;'
+```
+
+Same upsert the script runs, so it can be pasted twice without harm — but do
+replace `Tu-Clave-Segura-123` before running it.
+
 You choose the password there — nothing is hardcoded. It is read twice with
 hidden input, must be at least 12 characters, and any character is fine
 (`&`, `!`, `$`, spaces, accents…) up to **72 bytes**, the bcrypt limit. To
