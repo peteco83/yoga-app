@@ -338,17 +338,6 @@ sudo ./scripts/set-admin-password.sh --create
 `--create` runs an upsert (`INSERT … ON CONFLICT (username) DO UPDATE`), so it is
 equally safe on a database that does have the row.
 
-**No shell on the NAS?** With SSH off and only the UGOS Docker app at hand, open
-the *Terminal* of the `postgres` container and paste this, replacing the password
-(the `$$…$$` quoting keeps any character safe):
-
-```bash
-psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto; INSERT INTO admins (username, password_hash) VALUES ($$admin$$, crypt($$Tu-Clave-Segura-123$$, gen_salt($$bf$$, 10))) ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash;'
-```
-
-Same upsert the script runs, so it can be pasted twice without harm — but do
-replace `Tu-Clave-Segura-123` before running it.
-
 You choose the password there — nothing is hardcoded. It is read twice with
 hidden input, must be at least 12 characters, and any character is fine
 (`&`, `!`, `$`, spaces, accents…) up to **72 bytes**, the bcrypt limit. To
@@ -362,10 +351,22 @@ The script hashes with PostgreSQL's `pgcrypto`, which produces the same bcrypt
 format the Go API verifies. Then log in at `https://<your-domain.com>/login` to
 confirm.
 
-Two things it does **not** do: it does not kill open sessions (a token lives 24 h;
-`./scripts/rotate-secrets.sh jwt` does that, see §9), and it does not create
-accounts (add one with `INSERT INTO admins (username,
-password_hash) VALUES ('other', crypt('<password>', gen_salt('bf', 10)))`).
+It touches only the account you name: a second admin needs its own run
+(`./scripts/set-admin-password.sh --create other`) or a raw `INSERT INTO admins
+(username, password_hash) VALUES ('other', crypt('<password>', gen_salt('bf', 10)))`.
+It does **not** kill open sessions — a token lives 24 h, and
+`./scripts/rotate-secrets.sh jwt` is what ends them (see §9).
+
+**No shell on the NAS?** With SSH off and only the UGOS Docker app at hand, open
+the *Terminal* of the `postgres` container and paste this, replacing the password
+(the `$$…$$` quoting keeps any character safe):
+
+```bash
+psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto; INSERT INTO admins (username, password_hash) VALUES ($$admin$$, crypt($$Tu-Clave-Segura-123$$, gen_salt($$bf$$, 10))) ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash;'
+```
+
+Same upsert the script runs, so it can be pasted twice without harm — but do
+replace `Tu-Clave-Segura-123` before running it.
 
 
 ---
