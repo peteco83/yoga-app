@@ -57,6 +57,7 @@
               [routerLink]="homePathFor(lang)"
               [attr.hreflang]="lang"
               [attr.lang]="lang"
+              [attr.aria-current]="currentLang() === lang ? 'page' : null"
               [class.active]="currentLang() === lang"
               (click)="closeMenu()"
               >{{ lang | uppercase }}</a
