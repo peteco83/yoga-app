@@ -1,10 +1,12 @@
 <section class="contact-admin">
   <header class="contact-admin__header">
     <h1>{{ 'NAV.MESSAGES' | translate }}</h1>
-    <a routerLink="/admin" class="back-link">← {{ '' | translate }}</a>
+    <a routerLink="/admin" class="back-link">← {{ 'ADMIN.MESSAGES.BACK' | translate }}</a>
   </header>
 
-  <div class="status" *ngIf="loading()">{{ 'LANDING.SENDING' | translate }}</div>
+  <div class="status" *ngIf="loading()">{{ 'ADMIN.MESSAGES.LOADING' | translate }}</div>
+
+  <div class="status error" *ngIf="error()">{{ error()! | translate }}</div>
 
   <!-- Four columns at their natural width overflow a phone: the wrapper scrolls
        the table sideways so the page itself never does. -->
@@ -12,10 +14,10 @@
     <table>
       <thead>
         <tr>
-          <th>Sender</th>
-          <th>Message</th>
-          <th>Assignment</th>
-          <th>Actions</th>
+          <th>{{ 'ADMIN.MESSAGES.COL_SENDER' | translate }}</th>
+          <th>{{ 'ADMIN.MESSAGES.COL_MESSAGE' | translate }}</th>
+          <th>{{ 'ADMIN.MESSAGES.COL_ASSIGNMENT' | translate }}</th>
+          <th>{{ 'ADMIN.MESSAGES.COL_ACTIONS' | translate }}</th>
         </tr>
       </thead>
       <tbody>
@@ -27,27 +29,33 @@
           </td>
           <td>
             <div class="msg-text">"{{ msg.message }}"</div>
-            <div class="msg-meta">{{ msg.created_at | date: 'mediumDate' }}</div>
+            <div class="msg-meta">{{ msg.created_at | localDate }}</div>
           </td>
           <td>
-            <span class="status-badge" [ngClass]="msg.status">{{ msg.status }}</span
+            <span class="status-badge" [ngClass]="msg.status">{{
+              statusKey(msg.status) | translate
+            }}</span
             ><br />
             <small (click)="assign(msg)" style="cursor: pointer; text-decoration: underline">
-              {{ msg.assignee || 'Unassigned' }}
+              {{ msg.assignee || ('ADMIN.MESSAGES.UNASSIGNED' | translate) }}
             </small>
           </td>
           <td>
             <div style="display: flex; flex-direction: column; gap: 0.5rem">
-              <a [href]="mailtoLink(msg.email, msg.name, msg.message)" class="reply-link">REPLY</a>
+              <a [href]="mailtoLink(msg.email, msg.name, msg.message)" class="reply-link">
+                {{ 'ADMIN.MESSAGES.REPLY' | translate }}
+              </a>
 
               <div>
                 <button class="btn-action" *ngIf="msg.status !== 'read'" (click)="markRead(msg)">
-                  Read
+                  {{ 'ADMIN.MESSAGES.MARK_READ' | translate }}
                 </button>
                 <button class="btn-action" *ngIf="msg.status === 'read'" (click)="markUnread(msg)">
-                  Unread
+                  {{ 'ADMIN.MESSAGES.MARK_UNREAD' | translate }}
                 </button>
-                <button (click)="delete(msg)" class="btn-action danger">Delete</button>
+                <button (click)="delete(msg)" class="btn-action danger">
+                  {{ 'ADMIN.MESSAGES.DELETE' | translate }}
+                </button>
               </div>
             </div>
           </td>
@@ -56,5 +64,7 @@
     </table>
   </div>
 
-  <p *ngIf="!messageList.length && !loading()">No messages to display.</p>
+  <p *ngIf="!messageList.length && !loading() && !error()">
+    {{ 'ADMIN.MESSAGES.EMPTY' | translate }}
+  </p>
 </section>

@@ -7,7 +7,8 @@
     "ADMIN": "Acceso de administrador",
     "MENU": "Menú principal",
     "OPEN_MENU": "Abrir menú",
-    "CLOSE_MENU": "Cerrar menú"
+    "CLOSE_MENU": "Cerrar menú",
+    "LOGOUT": "Salir"
   },
   "FORM": {
     "NAME_LABEL": "Nombre completo",
@@ -90,6 +91,82 @@
         "NAME": "Baño de sonido",
         "DESC": "Relájate con el sonido cálido de los cuencos y momentos de calma para toda la familia."
       }
+    }
+  },
+  "ADMIN": {
+    "LOGIN": {
+      "TITLE": "Acceso de administrador",
+      "USERNAME": "Usuario",
+      "USERNAME_PLACEHOLDER": "Introduce tu usuario",
+      "PASSWORD": "Contraseña",
+      "PASSWORD_PLACEHOLDER": "Introduce tu contraseña",
+      "SHOW_PASSWORD": "Mostrar contraseña",
+      "HIDE_PASSWORD": "Ocultar contraseña",
+      "SUBMIT": "Entrar",
+      "ERROR_INVALID": "Usuario o contraseña incorrectos.",
+      "ERROR_GENERIC": "No se pudo iniciar sesión. Inténtalo de nuevo."
+    },
+    "MEMBERS": {
+      "TITLE": "Miembros",
+      "REFRESH": "Actualizar",
+      "LOADING": "Actualizando registros…",
+      "FORM_ADD": "Añadir miembro",
+      "FORM_EDIT": "Editar miembro",
+      "NAME": "Nombre",
+      "NAME_PLACEHOLDER": "Nombre completo",
+      "EMAIL": "Correo electrónico",
+      "EMAIL_PLACEHOLDER": "nombre@ejemplo.com",
+      "PHONE": "Teléfono",
+      "PHONE_PLACEHOLDER": "+41 79 123 45 67",
+      "JOIN_DATE": "Fecha de alta",
+      "NOTES": "Notas",
+      "NOTES_PLACEHOLDER": "Añade notas sobre preferencias, necesidades o seguimiento…",
+      "SAVE": "Guardar miembro",
+      "CANCEL": "Cancelar",
+      "COL_NAME": "Nombre",
+      "COL_CONTACT": "Contacto",
+      "COL_NOTES": "Notas",
+      "COL_JOIN_DATE": "Fecha de alta",
+      "COL_ACTIONS": "Acciones",
+      "NO_NOTES": "Sin notas",
+      "NOTES_ADDED": "Añadido el {{date}}",
+      "EDIT": "Editar",
+      "DELETE": "Eliminar",
+      "EMPTY": "No hay miembros. Añade uno con el formulario de arriba.",
+      "CONFIRM_DELETE": "¿Eliminar al miembro {{name}}?",
+      "ERROR_NAME_REQUIRED": "El nombre es obligatorio.",
+      "ERROR_EMAIL_INVALID": "Introduce un correo válido.",
+      "ERROR_PHONE_INVALID": "Introduce un teléfono válido.",
+      "ERROR_CONTACT_REQUIRED": "Se necesita un correo o un teléfono.",
+      "ERROR_JOIN_DATE_REQUIRED": "La fecha de alta es obligatoria.",
+      "ERROR_INCOMPLETE": "Completa los campos obligatorios e indica un correo o un teléfono.",
+      "ERROR_LOAD": "No se pudieron cargar los miembros.",
+      "ERROR_SAVE": "No se pudo guardar el miembro.",
+      "ERROR_DELETE": "No se pudo eliminar el miembro.",
+      "MAIL_SUBJECT": "Re: tu consulta sobre el estudio de yoga",
+      "MAIL_BODY": "Hola {{name}}:\n\n¡Gracias por escribirnos!\n\nTu mensaje:\n{{message}}\n\n[Añade aquí tu respuesta]\n\nUn saludo,\nMomkari Yoga"
+    },
+    "MESSAGES": {
+      "BACK": "Volver a miembros",
+      "LOADING": "Cargando mensajes…",
+      "COL_SENDER": "Remitente",
+      "COL_MESSAGE": "Mensaje",
+      "COL_ASSIGNMENT": "Asignación",
+      "COL_ACTIONS": "Acciones",
+      "UNASSIGNED": "Sin asignar",
+      "REPLY": "Responder",
+      "MARK_READ": "Leído",
+      "MARK_UNREAD": "No leído",
+      "DELETE": "Eliminar",
+      "EMPTY": "No hay mensajes.",
+      "PROMPT_ASSIGN": "Asignar el mensaje a",
+      "CONFIRM_DELETE": "¿Eliminar el mensaje de {{name}}?",
+      "STATUS_READ": "Leído",
+      "STATUS_UNREAD": "No leído",
+      "ERROR_LOAD": "No se pudieron cargar los mensajes.",
+      "ERROR_UPDATE": "No se pudo actualizar el mensaje.",
+      "MAIL_SUBJECT": "Re: tu consulta sobre el estudio de yoga",
+      "MAIL_BODY": "Hola {{name}}:\n\n¡Gracias por escribirnos!\n\nTu mensaje:\n{{message}}\n\n[Añade aquí tu respuesta]\n\nUn saludo,\nMomkari Yoga"
     }
   }
 }

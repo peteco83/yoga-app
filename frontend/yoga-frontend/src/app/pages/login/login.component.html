@@ -1,35 +1,43 @@
 <section class="login">
-  <h1>Admin login</h1>
+  <h1>{{ 'ADMIN.LOGIN.TITLE' | translate }}</h1>
   <form (ngSubmit)="submit()" [formGroup]="form" class="login-form">
     <label>
-      Username
-      <input formControlName="username" autocomplete="username" placeholder="Enter your username" />
+      {{ 'ADMIN.LOGIN.USERNAME' | translate }}
+      <input
+        formControlName="username"
+        autocomplete="username"
+        [placeholder]="'ADMIN.LOGIN.USERNAME_PLACEHOLDER' | translate"
+      />
     </label>
 
     <label>
-      Password
+      {{ 'ADMIN.LOGIN.PASSWORD' | translate }}
       <div class="password-field">
         <input
           [type]="showPassword() ? 'text' : 'password'"
           formControlName="password"
           autocomplete="current-password"
-          placeholder="Enter your password"
+          [placeholder]="'ADMIN.LOGIN.PASSWORD_PLACEHOLDER' | translate"
         />
         <button
           type="button"
           class="toggle-password"
           (click)="togglePassword()"
-          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          [attr.aria-label]="
+            (showPassword() ? 'ADMIN.LOGIN.HIDE_PASSWORD' : 'ADMIN.LOGIN.SHOW_PASSWORD') | translate
+          "
         >
           {{ showPassword() ? '🙈' : '👁️' }}
         </button>
       </div>
     </label>
 
-    <button type="submit" [disabled]="form.invalid">Log in</button>
+    <button type="submit" [disabled]="form.invalid">
+      {{ 'ADMIN.LOGIN.SUBMIT' | translate }}
+    </button>
 
     @if (error()) {
-      <div class="error" role="alert">{{ error() }}</div>
+      <div class="error" role="alert">{{ error()! | translate }}</div>
     }
   </form>
 </section>

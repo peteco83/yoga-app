@@ -1,48 +1,62 @@
 <section class="members">
   <div class="toolbar">
-    <h1 class="admin-title">Members</h1>
+    <h1 class="admin-title">{{ 'ADMIN.MEMBERS.TITLE' | translate }}</h1>
   </div>
 
   <div class="toolbar-actions">
-    <button (click)="refresh()" [disabled]="loading()" class="btn-refresh">Refresh</button>
+    <button (click)="refresh()" [disabled]="loading()" class="btn-refresh">
+      {{ 'ADMIN.MEMBERS.REFRESH' | translate }}
+    </button>
   </div>
 
   <div class="status-box" *ngIf="loading() || error()">
-    <div class="status" *ngIf="loading()">Updating records...</div>
-    <div class="status error" *ngIf="error()">{{ error() }}</div>
+    <div class="status" *ngIf="loading()">{{ 'ADMIN.MEMBERS.LOADING' | translate }}</div>
+    <div class="status error" *ngIf="error()">{{ error()! | translate }}</div>
   </div>
 
   <form class="member-form" [formGroup]="form" (ngSubmit)="save()">
-    <h2 class="form-title">{{ editing() ? 'Edit member' : 'Add member' }}</h2>
+    <h2 class="form-title">
+      {{ (editing() ? 'ADMIN.MEMBERS.FORM_EDIT' : 'ADMIN.MEMBERS.FORM_ADD') | translate }}
+    </h2>
 
     <div class="form-grid">
       <label>
-        <span>Name</span>
-        <input formControlName="name" placeholder="Full Name" />
+        <span>{{ 'ADMIN.MEMBERS.NAME' | translate }}</span>
+        <input
+          formControlName="name"
+          [placeholder]="'ADMIN.MEMBERS.NAME_PLACEHOLDER' | translate"
+        />
         <small
           class="field-error"
           *ngIf="form.get('name')?.touched && form.get('name')?.hasError('required')"
-          >Name is required.</small
+          >{{ 'ADMIN.MEMBERS.ERROR_NAME_REQUIRED' | translate }}</small
         >
       </label>
 
       <label>
-        <span>Email</span>
-        <input type="email" formControlName="email" placeholder="email@example.com" />
+        <span>{{ 'ADMIN.MEMBERS.EMAIL' | translate }}</span>
+        <input
+          type="email"
+          formControlName="email"
+          [placeholder]="'ADMIN.MEMBERS.EMAIL_PLACEHOLDER' | translate"
+        />
         <small
           class="field-error"
           *ngIf="form.get('email')?.touched && form.get('email')?.hasError('email')"
-          >Enter a valid email address.</small
+          >{{ 'ADMIN.MEMBERS.ERROR_EMAIL_INVALID' | translate }}</small
         >
       </label>
 
       <label>
-        <span>Phone</span>
-        <input formControlName="phone" placeholder="+41..." />
+        <span>{{ 'ADMIN.MEMBERS.PHONE' | translate }}</span>
+        <input
+          formControlName="phone"
+          [placeholder]="'ADMIN.MEMBERS.PHONE_PLACEHOLDER' | translate"
+        />
         <small
           class="field-error"
           *ngIf="form.get('phone')?.touched && form.get('phone')?.hasError('pattern')"
-          >Enter a valid phone number.</small
+          >{{ 'ADMIN.MEMBERS.ERROR_PHONE_INVALID' | translate }}</small
         >
         <small
           class="field-error"
@@ -50,33 +64,35 @@
             (form.get('email')?.touched || form.get('phone')?.touched) &&
             form.hasError('contactRequired')
           "
-          >Email or phone is required.</small
+          >{{ 'ADMIN.MEMBERS.ERROR_CONTACT_REQUIRED' | translate }}</small
         >
       </label>
 
       <label>
-        <span>Join date</span>
+        <span>{{ 'ADMIN.MEMBERS.JOIN_DATE' | translate }}</span>
         <input type="date" formControlName="join_date" />
         <small
           class="field-error"
           *ngIf="form.get('join_date')?.touched && form.get('join_date')?.hasError('required')"
-          >Join date is required.</small
+          >{{ 'ADMIN.MEMBERS.ERROR_JOIN_DATE_REQUIRED' | translate }}</small
         >
       </label>
 
       <label class="notes-field">
-        <span>Notes</span>
+        <span>{{ 'ADMIN.MEMBERS.NOTES' | translate }}</span>
         <textarea
           formControlName="notes"
           rows="3"
-          placeholder="Add notes about preferences, needs, or follow-up..."
+          [placeholder]="'ADMIN.MEMBERS.NOTES_PLACEHOLDER' | translate"
         ></textarea>
       </label>
     </div>
 
     <div class="form-actions">
-      <button type="submit" class="btn-save">Save Member</button>
-      <button type="button" (click)="clearForm()" class="btn-cancel">Cancel</button>
+      <button type="submit" class="btn-save">{{ 'ADMIN.MEMBERS.SAVE' | translate }}</button>
+      <button type="button" (click)="clearForm()" class="btn-cancel">
+        {{ 'ADMIN.MEMBERS.CANCEL' | translate }}
+      </button>
     </div>
   </form>
 
@@ -84,11 +100,11 @@
     <table class="members-table">
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Contact</th>
-          <th>Notes</th>
-          <th>Join Date</th>
-          <th></th>
+          <th>{{ 'ADMIN.MEMBERS.COL_NAME' | translate }}</th>
+          <th>{{ 'ADMIN.MEMBERS.COL_CONTACT' | translate }}</th>
+          <th>{{ 'ADMIN.MEMBERS.COL_NOTES' | translate }}</th>
+          <th>{{ 'ADMIN.MEMBERS.COL_JOIN_DATE' | translate }}</th>
+          <th>{{ 'ADMIN.MEMBERS.COL_ACTIONS' | translate }}</th>
         </tr>
       </thead>
       <tbody>
@@ -102,15 +118,24 @@
           </td>
           <td class="notes-cell">
             <div *ngIf="member.notes; else noNotes">{{ member.notes }}</div>
-            <ng-template #noNotes><span class="cell-sub">No notes</span></ng-template>
-            <small *ngIf="member.notes_updated_at"
-              >Added {{ member.notes_updated_at | date: 'mediumDate' }}</small
-            >
+            <ng-template #noNotes>
+              <span class="cell-sub">{{ 'ADMIN.MEMBERS.NO_NOTES' | translate }}</span>
+            </ng-template>
+            <small *ngIf="member.notes_updated_at">
+              {{
+                'ADMIN.MEMBERS.NOTES_ADDED'
+                  | translate: { date: (member.notes_updated_at | localDate) }
+              }}
+            </small>
           </td>
-          <td>{{ member.join_date | date: 'mediumDate' }}</td>
+          <td>{{ member.join_date | localDate }}</td>
           <td class="actions">
-            <button class="btn-edit" (click)="startEdit(member)">Edit</button>
-            <button class="btn-delete" (click)="delete(member)">Delete</button>
+            <button class="btn-edit" (click)="startEdit(member)">
+              {{ 'ADMIN.MEMBERS.EDIT' | translate }}
+            </button>
+            <button class="btn-delete" (click)="delete(member)">
+              {{ 'ADMIN.MEMBERS.DELETE' | translate }}
+            </button>
           </td>
         </tr>
       </tbody>
@@ -118,6 +143,6 @@
   </div>
 
   <p class="empty-state" *ngIf="!members().length && !loading()">
-    No members found. Use the form above to add one.
+    {{ 'ADMIN.MEMBERS.EMPTY' | translate }}
   </p>
 </section>

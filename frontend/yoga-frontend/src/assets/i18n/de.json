@@ -7,7 +7,8 @@
     "ADMIN": "Admin-Zugang",
     "MENU": "Hauptmenü",
     "OPEN_MENU": "Menü öffnen",
-    "CLOSE_MENU": "Menü schließen"
+    "CLOSE_MENU": "Menü schließen",
+    "LOGOUT": "Abmelden"
   },
   "FORM": {
     "NAME_LABEL": "Vollständiger Name",
@@ -90,6 +91,82 @@
         "NAME": "Klangbad",
         "DESC": "Entspanne mit warmen Klängen von Klangschalen und ruhigen Momenten für die ganze Familie."
       }
+    }
+  },
+  "ADMIN": {
+    "LOGIN": {
+      "TITLE": "Admin-Anmeldung",
+      "USERNAME": "Benutzername",
+      "USERNAME_PLACEHOLDER": "Benutzernamen eingeben",
+      "PASSWORD": "Passwort",
+      "PASSWORD_PLACEHOLDER": "Passwort eingeben",
+      "SHOW_PASSWORD": "Passwort anzeigen",
+      "HIDE_PASSWORD": "Passwort verbergen",
+      "SUBMIT": "Anmelden",
+      "ERROR_INVALID": "Benutzername oder Passwort ist falsch.",
+      "ERROR_GENERIC": "Anmeldung nicht möglich. Bitte erneut versuchen."
+    },
+    "MEMBERS": {
+      "TITLE": "Mitglieder",
+      "REFRESH": "Aktualisieren",
+      "LOADING": "Daten werden aktualisiert…",
+      "FORM_ADD": "Mitglied hinzufügen",
+      "FORM_EDIT": "Mitglied bearbeiten",
+      "NAME": "Name",
+      "NAME_PLACEHOLDER": "Vollständiger Name",
+      "EMAIL": "E-Mail",
+      "EMAIL_PLACEHOLDER": "name@beispiel.ch",
+      "PHONE": "Telefon",
+      "PHONE_PLACEHOLDER": "+41 79 123 45 67",
+      "JOIN_DATE": "Beitrittsdatum",
+      "NOTES": "Notizen",
+      "NOTES_PLACEHOLDER": "Notizen zu Vorlieben, Bedürfnissen oder Nachfragen…",
+      "SAVE": "Mitglied speichern",
+      "CANCEL": "Abbrechen",
+      "COL_NAME": "Name",
+      "COL_CONTACT": "Kontakt",
+      "COL_NOTES": "Notizen",
+      "COL_JOIN_DATE": "Beitrittsdatum",
+      "COL_ACTIONS": "Aktionen",
+      "NO_NOTES": "Keine Notizen",
+      "NOTES_ADDED": "Hinzugefügt am {{date}}",
+      "EDIT": "Bearbeiten",
+      "DELETE": "Löschen",
+      "EMPTY": "Keine Mitglieder gefunden. Füge oben eines über das Formular hinzu.",
+      "CONFIRM_DELETE": "Mitglied {{name}} löschen?",
+      "ERROR_NAME_REQUIRED": "Name ist erforderlich.",
+      "ERROR_EMAIL_INVALID": "Gib eine gültige E-Mail-Adresse ein.",
+      "ERROR_PHONE_INVALID": "Gib eine gültige Telefonnummer ein.",
+      "ERROR_CONTACT_REQUIRED": "E-Mail oder Telefon ist erforderlich.",
+      "ERROR_JOIN_DATE_REQUIRED": "Beitrittsdatum ist erforderlich.",
+      "ERROR_INCOMPLETE": "Bitte fülle die Pflichtfelder aus und gib eine E-Mail-Adresse oder Telefonnummer an.",
+      "ERROR_LOAD": "Mitglieder konnten nicht geladen werden.",
+      "ERROR_SAVE": "Mitglied konnte nicht gespeichert werden.",
+      "ERROR_DELETE": "Mitglied konnte nicht gelöscht werden.",
+      "MAIL_SUBJECT": "Re: deine Anfrage zum Yoga-Studio",
+      "MAIL_BODY": "Hallo {{name}},\n\nvielen Dank für deine Nachricht!\n\nDeine Nachricht:\n{{message}}\n\n[Antwort hier einfügen]\n\nLiebe Grüße\nMomkari Yoga"
+    },
+    "MESSAGES": {
+      "BACK": "Zurück zu den Mitgliedern",
+      "LOADING": "Nachrichten werden geladen…",
+      "COL_SENDER": "Absender",
+      "COL_MESSAGE": "Nachricht",
+      "COL_ASSIGNMENT": "Zuweisung",
+      "COL_ACTIONS": "Aktionen",
+      "UNASSIGNED": "Nicht zugewiesen",
+      "REPLY": "Antworten",
+      "MARK_READ": "Gelesen",
+      "MARK_UNREAD": "Ungelesen",
+      "DELETE": "Löschen",
+      "EMPTY": "Keine Nachrichten vorhanden.",
+      "PROMPT_ASSIGN": "Nachricht zuweisen an",
+      "CONFIRM_DELETE": "Nachricht von {{name}} löschen?",
+      "STATUS_READ": "Gelesen",
+      "STATUS_UNREAD": "Ungelesen",
+      "ERROR_LOAD": "Nachrichten konnten nicht geladen werden.",
+      "ERROR_UPDATE": "Nachricht konnte nicht aktualisiert werden.",
+      "MAIL_SUBJECT": "Re: deine Anfrage zum Yoga-Studio",
+      "MAIL_BODY": "Hallo {{name}},\n\nvielen Dank für deine Nachricht!\n\nDeine Nachricht:\n{{message}}\n\n[Antwort hier einfügen]\n\nLiebe Grüße\nMomkari Yoga"
     }
   }
 }

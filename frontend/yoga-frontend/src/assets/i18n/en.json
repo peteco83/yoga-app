@@ -7,7 +7,8 @@
     "ADMIN": "Admin access",
     "MENU": "Main menu",
     "OPEN_MENU": "Open menu",
-    "CLOSE_MENU": "Close menu"
+    "CLOSE_MENU": "Close menu",
+    "LOGOUT": "Logout"
   },
   "FORM": {
     "NAME_LABEL": "Full name",
@@ -90,6 +91,82 @@
         "NAME": "Sound Bath",
         "DESC": "Relax into warm singing-bowl sounds and peaceful moments for the whole family."
       }
+    }
+  },
+  "ADMIN": {
+    "LOGIN": {
+      "TITLE": "Admin login",
+      "USERNAME": "Username",
+      "USERNAME_PLACEHOLDER": "Enter your username",
+      "PASSWORD": "Password",
+      "PASSWORD_PLACEHOLDER": "Enter your password",
+      "SHOW_PASSWORD": "Show password",
+      "HIDE_PASSWORD": "Hide password",
+      "SUBMIT": "Log in",
+      "ERROR_INVALID": "Invalid username or password.",
+      "ERROR_GENERIC": "Unable to log in. Please try again."
+    },
+    "MEMBERS": {
+      "TITLE": "Members",
+      "REFRESH": "Refresh",
+      "LOADING": "Updating records…",
+      "FORM_ADD": "Add member",
+      "FORM_EDIT": "Edit member",
+      "NAME": "Name",
+      "NAME_PLACEHOLDER": "Full name",
+      "EMAIL": "Email",
+      "EMAIL_PLACEHOLDER": "email@example.com",
+      "PHONE": "Phone",
+      "PHONE_PLACEHOLDER": "+41 79 123 45 67",
+      "JOIN_DATE": "Join date",
+      "NOTES": "Notes",
+      "NOTES_PLACEHOLDER": "Add notes about preferences, needs, or follow-up…",
+      "SAVE": "Save member",
+      "CANCEL": "Cancel",
+      "COL_NAME": "Name",
+      "COL_CONTACT": "Contact",
+      "COL_NOTES": "Notes",
+      "COL_JOIN_DATE": "Join date",
+      "COL_ACTIONS": "Actions",
+      "NO_NOTES": "No notes",
+      "NOTES_ADDED": "Added {{date}}",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "EMPTY": "No members found. Use the form above to add one.",
+      "CONFIRM_DELETE": "Delete member {{name}}?",
+      "ERROR_NAME_REQUIRED": "Name is required.",
+      "ERROR_EMAIL_INVALID": "Enter a valid email address.",
+      "ERROR_PHONE_INVALID": "Enter a valid phone number.",
+      "ERROR_CONTACT_REQUIRED": "Email or phone is required.",
+      "ERROR_JOIN_DATE_REQUIRED": "Join date is required.",
+      "ERROR_INCOMPLETE": "Please complete the required fields and give an email or a phone number.",
+      "ERROR_LOAD": "Could not load members.",
+      "ERROR_SAVE": "Unable to save member.",
+      "ERROR_DELETE": "Unable to delete member.",
+      "MAIL_SUBJECT": "Re: your yoga studio enquiry",
+      "MAIL_BODY": "Hi {{name}},\n\nThank you for getting in touch!\n\nYour message:\n{{message}}\n\n[Add your reply here]\n\nBest regards,\nMomkari Yoga"
+    },
+    "MESSAGES": {
+      "BACK": "Back to members",
+      "LOADING": "Loading messages…",
+      "COL_SENDER": "Sender",
+      "COL_MESSAGE": "Message",
+      "COL_ASSIGNMENT": "Assignment",
+      "COL_ACTIONS": "Actions",
+      "UNASSIGNED": "Unassigned",
+      "REPLY": "Reply",
+      "MARK_READ": "Read",
+      "MARK_UNREAD": "Unread",
+      "DELETE": "Delete",
+      "EMPTY": "No messages to display.",
+      "PROMPT_ASSIGN": "Assign message to",
+      "CONFIRM_DELETE": "Delete message from {{name}}?",
+      "STATUS_READ": "Read",
+      "STATUS_UNREAD": "Unread",
+      "ERROR_LOAD": "Could not load contact messages.",
+      "ERROR_UPDATE": "Could not update the message.",
+      "MAIL_SUBJECT": "Re: your yoga studio enquiry",
+      "MAIL_BODY": "Hi {{name}},\n\nThank you for getting in touch!\n\nYour message:\n{{message}}\n\n[Add your reply here]\n\nBest regards,\nMomkari Yoga"
     }
   }
 }

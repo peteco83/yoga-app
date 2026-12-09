@@ -8,14 +8,16 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Member, MemberService } from '../../services/member.service';
 import { AuthService } from '../../services/auth.service';
 import { ContactMessage, ContactService } from '../../services/contact.service';
+import { LocalDatePipe } from '../../shared/local-date.pipe';
 
 @Component({
   selector: 'app-members',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, LocalDatePipe],
   templateUrl: './members.component.html',
   styleUrls: ['./members.component.css'],
 })
@@ -24,9 +26,14 @@ export class MembersComponent implements OnInit {
   private service = inject(MemberService);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private translate = inject(TranslateService);
 
   members = signal<Member[]>([]);
   loading = signal(false);
+  // Holds a translation key, or the sentence the API answered with. The template
+  // pipes it through `translate`, which hands back anything it has no key for,
+  // so a visitor who switches language while the message is on screen reads it
+  // in the new language instead of the one captured when the request failed.
   error = signal<string | null>(null);
   editing = signal<Member | null>(null);
 
@@ -65,7 +72,7 @@ export class MembersComponent implements OnInit {
 
     this.service.list().subscribe({
       next: (list) => this.members.set(list ?? []),
-      error: (err) => this.error.set(err?.error?.error || 'Could not load members'),
+      error: (err) => this.error.set(err?.error?.error || 'ADMIN.MEMBERS.ERROR_LOAD'),
       complete: () => this.loading.set(false),
     });
   }
@@ -90,7 +97,7 @@ export class MembersComponent implements OnInit {
   save() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error.set('Please complete the required fields and provide an email or phone number.');
+      this.error.set('ADMIN.MEMBERS.ERROR_INCOMPLETE');
       return;
     }
 
@@ -112,23 +119,26 @@ export class MembersComponent implements OnInit {
         this.refresh();
       },
       error: (err) => {
-        this.error.set(err?.error?.error || 'Unable to save member');
+        this.error.set(err?.error?.error || 'ADMIN.MEMBERS.ERROR_SAVE');
       },
     });
   }
 
   delete(member: Member) {
-    if (!confirm(`Delete member ${member.name}?`)) return;
+    // `confirm()` and `prompt()` print the browser's own buttons, which follow
+    // the browser language and are not ours to translate; only the question is.
+    const question = this.translate.instant('ADMIN.MEMBERS.CONFIRM_DELETE', { name: member.name });
+    if (!confirm(question)) return;
     this.service.delete(member.id).subscribe({
       next: () => this.refresh(),
-      error: (err) => this.error.set(err?.error?.error || 'Unable to delete member'),
+      error: (err) => this.error.set(err?.error?.error || 'ADMIN.MEMBERS.ERROR_DELETE'),
     });
   }
 
   mailtoLink(email: string, name: string, message: string): string {
-    const subject = encodeURIComponent(`Re: your Yoga Studio inquiry`);
+    const subject = encodeURIComponent(this.translate.instant('ADMIN.MEMBERS.MAIL_SUBJECT'));
     const body = encodeURIComponent(
-      `Hi ${name},\n\nThanks for reaching out!\n\nYour message:\n${message}\n\n[Add your reply here]\n\nBest regards,\nYoga Studio Team`,
+      this.translate.instant('ADMIN.MEMBERS.MAIL_BODY', { name, message }),
     );
     return `mailto:${email}?subject=${subject}&body=${body}`;
   }
