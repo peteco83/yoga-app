@@ -28,6 +28,10 @@ const BOWL_UV = { x: 0.527, y: 0.326 };
 const BOWL_HOVER_RADIUS = 0.17;
 /** Distance (image heights) a press counts as touching the girl's bowl. */
 const BOWL_STRIKE_RADIUS = 0.3;
+/** Pixels a finger may travel before the gesture is a scroll, not a tap. */
+const TAP_MAX_TRAVEL = 12;
+/** A press held longer than this is a hold or a drag, not a tap on the bowl. */
+const TAP_MAX_MS = 700;
 /** Seconds the tapped note takes to fade away. */
 const STRIKE_DURATION = 1.8;
 
@@ -604,11 +608,13 @@ const FRAGMENT_SHADER = /* glsl */ `
       }
 
       /* Phones stack the copy right over the bronze and leave no room under the
-         trial-class button, so the label waits in the air under the nav and the
-         ring alone points at the bowl. */
+         trial-class button, so the ring alone points at the bowl and the label
+         waits below the button, clear of the floating header: at 2.2rem it sat
+         half hidden behind the bar, unreadable and untappable. */
       .hero-scene__pill {
         left: 50%;
-        top: 2.2rem;
+        top: auto;
+        bottom: 4.8rem;
         transform: translateX(-50%);
         min-height: 2.5rem;
         font-size: 0.66rem;
@@ -699,25 +705,70 @@ export class HeroSceneComponent {
   }
 
   /**
-   * Pressing the bronze rings the bowl. It lives out here, on the window, so
+   * A tap on the bronze rings the bowl. It lives out here, on the window, so
    * the bowl still answers when the scene never starts — reduced motion, or a
    * browser without WebGL, where the static artwork is all that shows.
+   *
+   * A tap and not a `pointerdown`: on a touch screen the pointer goes down the
+   * moment the finger lands, so a scroll that merely *started* over the bowl
+   * rang it on every swipe. The note now waits for the release: the press only
+   * records where it landed, and it is dropped as soon as the finger travels or
+   * the browser cancels it.
    */
   private attachBowlTap(): void {
+    let press: { x: number; y: number; at: number } | undefined;
+
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Element | null;
       // The cue pill and the sound toggle ring it themselves.
       if (target?.closest('a, button, input, select, textarea')) {
+        press = undefined;
+        return;
+      }
+      press = { x: event.clientX, y: event.clientY, at: performance.now() };
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!press) {
+        return;
+      }
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > TAP_MAX_TRAVEL) {
+        // The finger is scrolling the page: no note, and none on release either.
+        press = undefined;
+      }
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+      const start = press;
+      press = undefined;
+      if (!start || performance.now() - start.at > TAP_MAX_MS) {
+        return;
+      }
+      if (event.pointerType === 'mouse' && event.button !== 0) {
         return;
       }
       const rect = this.host.nativeElement.getBoundingClientRect();
       if (bowlHitDistance(rect, event.clientX, event.clientY, this.progress) < BOWL_STRIKE_RADIUS) {
+        // `pointerup` is still a user gesture, so Safari unlocks WebAudio here.
         this.strike();
       }
     };
 
+    const onPointerCancel = () => {
+      press = undefined;
+    };
+
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    this.destroyRef.onDestroy(() => window.removeEventListener('pointerdown', onPointerDown));
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerCancel, { passive: true });
+
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
+    });
   }
 
   /**

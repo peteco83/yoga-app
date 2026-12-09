@@ -7,6 +7,9 @@
   padding: 1.25rem;
   background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%);
   color: white;
+  /* Without this the 100dvh plus 1.25rem of padding is a taller-than-screen
+     column, and the card below overflows its own box. */
+  box-sizing: border-box;
 }
 
 .login {
@@ -17,6 +20,10 @@
   padding: 2rem;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.15);
+  /* `min(520px, 100%)` counts the content box, so 2rem of padding on each side
+     pushed the card 26px past a 360px screen: the right edge was cut off and
+     the page grew a horizontal scrollbar. */
+  box-sizing: border-box;
 }
 
 h1 {

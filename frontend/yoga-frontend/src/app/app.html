@@ -1,21 +1,46 @@
 <div class="app">
-  <header class="app__header" [class.scrolled]="scrolled() || auth.isLoggedIn()">
-    <a routerLink="/" class="app__brand" (click)="scrollToTop()">Momkari Yoga</a>
+  <header
+    class="app__header"
+    [class.scrolled]="scrolled() || auth.isLoggedIn()"
+    [class.menu-open]="menuOpen()"
+  >
+    <a routerLink="/" class="app__brand" (click)="scrollToTop(); closeMenu()">Momkari Yoga</a>
 
-    <nav class="app__nav">
-      @if (auth.isLoggedIn()) {
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    @if (auth.isLoggedIn()) {
+      <!--
+        Logged in, this holds the three links and Logout. Above 768px it is a
+        plain row; below it becomes the panel revealed by the hamburger button,
+        because the brand, the links, the language picker and Logout do not fit
+        on a phone in one row.
+      -->
+      <nav
+        id="app-nav"
+        class="app__nav"
+        [class.is-open]="menuOpen()"
+        [attr.aria-label]="'NAV.MENU' | translate"
+      >
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+        >
           {{ 'NAV.HOME' | translate }}
         </a>
 
-        <a routerLink="/admin" routerLinkActive="active">
+        <a routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">
           {{ 'NAV.MEMBERS' | translate }}
         </a>
-        <a routerLink="/admin/messages" routerLinkActive="active">
+
+        <a routerLink="/admin/messages" routerLinkActive="active" (click)="closeMenu()">
           {{ 'NAV.MESSAGES' | translate }}
         </a>
-      }
 
+        <button type="button" class="nav-logout" (click)="logout(); closeMenu()">Logout</button>
+      </nav>
+    }
+
+    <div class="app__tools">
       <div class="app__lang-picker">
         <button (click)="switchLanguage('en')" [class.active]="currentLang() === 'en'">EN</button>
         <button (click)="switchLanguage('de')" [class.active]="currentLang() === 'de'">DE</button>
@@ -23,9 +48,20 @@
       </div>
 
       @if (auth.isLoggedIn()) {
-        <button (click)="logout()" class="nav-logout">Logout</button>
+        <button
+          #burger
+          type="button"
+          class="app__burger"
+          [class.is-open]="menuOpen()"
+          [attr.aria-expanded]="menuOpen()"
+          aria-controls="app-nav"
+          [attr.aria-label]="(menuOpen() ? 'NAV.CLOSE_MENU' : 'NAV.OPEN_MENU') | translate"
+          (click)="toggleMenu()"
+        >
+          <span class="app__burger-icon" aria-hidden="true"></span>
+        </button>
       }
-    </nav>
+    </div>
   </header>
 
   <main class="app__main">

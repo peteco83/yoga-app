@@ -10,6 +10,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 1rem;
   margin-bottom: 3rem;
   border-bottom: 1px solid #e8e6e1;
   padding-bottom: 1rem;
@@ -17,10 +18,19 @@
 
 .contact-admin__header h1 {
   font-family: 'Playfair Display', serif;
-  font-size: 2.5rem;
+  font-size: clamp(1.8rem, 6vw, 2.5rem);
   font-weight: 400;
   color: #1f3a2d;
   margin: 0;
+}
+
+/* --- The Table: Minimalist & Spaced --- */
+.table-scroll {
+  /* The four columns do not fit a phone at their natural width: scroll them
+     inside this box rather than pushing the whole document sideways. */
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .back-link {
@@ -128,4 +138,28 @@
   -webkit-line-clamp: 2; /* Shows only 2 lines, then ... */
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* --- Phones --- */
+@media (max-width: 768px) {
+  :host {
+    /* 8rem of top padding was room for a desktop bar; on a phone it eats a
+       third of the screen. */
+    padding: 96px 1rem 2rem;
+  }
+
+  .contact-admin__header {
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .contact-admin table {
+    /* Four columns need a floor, otherwise "Sender" and the status badge crush
+       each other; the wrapper scrolls instead. */
+    min-width: 560px;
+  }
+
+  .msg-text {
+    max-width: 220px;
+  }
 }

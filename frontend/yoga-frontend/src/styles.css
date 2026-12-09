@@ -10,6 +10,24 @@
   --yoga-white: #ffffff;
 }
 
+/*
+ * Nothing on this site should be wider than the screen: a long German word in a
+ * heading, a data table or the logged-in nav used to push the document
+ * sideways, which Android draws as a scrollbar along the bottom (and one on the
+ * right) while iOS hides them and only lets the page drift.
+ *
+ * This has to live here and not in AppComponent's styles: component styles are
+ * encapsulated, so the `html`/`body` rules written there never matched.
+ *
+ * `clip` and not `hidden`: `hidden` turns the element into a scroll container
+ * and the landing page pins its hero and its breathing orb with GSAP
+ * ScrollTrigger, which needs the document itself to stay the scroller.
+ */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -24,10 +42,22 @@ h2,
 h3 {
   font-family: 'Playfair Display', serif;
   font-weight: 400;
+  /*
+   * German is the worst case: "Münchenbuchsee" is a single 13-letter word and
+   * it was wider than a 360px phone at the old fixed heading sizes. Break the
+   * word only when it cannot fit, and hyphenate it when the browser can.
+   */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 #root-container,
 app-root {
   display: block;
-  padding-top: 80px; /* Adjust this to the exact height of your nav */
+  /*
+   * Deliberately no global top padding. The header floats over the landing hero
+   * by design, and each admin page already reserves room for the bar in its own
+   * `:host` padding — the 80px that used to sit here only pushed the hero down
+   * by a bar height.
+   */
 }

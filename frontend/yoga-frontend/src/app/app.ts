@@ -1,4 +1,13 @@
-import { Component, DestroyRef, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  inject,
+  signal,
+  viewChild,
+  PLATFORM_ID,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -23,6 +32,15 @@ export class App implements OnInit {
 
   scrolled = signal(false);
   currentLang = signal('en');
+  /**
+   * On a phone the bar cannot hold the brand, three links, the language picker
+   * and Logout at once, so the links live in a panel behind a hamburger button.
+   * The signal only matters below the 768px breakpoint: above it the panel is
+   * always visible and the button is hidden by CSS.
+   */
+  menuOpen = signal(false);
+
+  private readonly burgerRef = viewChild<ElementRef<HTMLButtonElement>>('burger');
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -41,7 +59,50 @@ export class App implements OnInit {
           takeUntilDestroyed(this.destroyRef),
         )
         .subscribe((isScrolled) => this.scrolled.set(isScrolled));
+
+      // The open panel has to disappear as soon as it is no longer the thing
+      // being looked at: a link was tapped (route change), Escape was pressed,
+      // or the visitor tapped anywhere outside the header.
+      this.router.events
+        .pipe(
+          filter((event) => event instanceof NavigationEnd),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe(() => this.menuOpen.set(false));
+
+      fromEvent<KeyboardEvent>(document, 'keydown')
+        .pipe(
+          filter((event) => event.key === 'Escape' && this.menuOpen()),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe(() => {
+          this.menuOpen.set(false);
+          // Give the focus back to the button that opened the panel, otherwise
+          // the keyboard user is dropped at the top of the document.
+          this.burgerRef()?.nativeElement.focus();
+        });
+
+      fromEvent<PointerEvent>(document, 'pointerdown')
+        .pipe(
+          filter(() => this.menuOpen()),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe((event) => {
+          // A tap on the button itself is inside the header, so this does not
+          // fight with the click that closes it.
+          if (!(event.target as Element | null)?.closest('.app__header')) {
+            this.menuOpen.set(false);
+          }
+        });
     }
+  }
+
+  toggleMenu() {
+    this.menuOpen.update((open) => !open);
+  }
+
+  closeMenu() {
+    this.menuOpen.set(false);
   }
 
   /**
@@ -80,6 +141,9 @@ export class App implements OnInit {
     this.currentLang.set(lang);
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem('userLang', lang);
+      // `hyphens: auto` and screen readers both read the document language, so
+      // it has to follow the picker and not stay at the value in index.html.
+      document.documentElement.lang = lang;
     }
   }
 

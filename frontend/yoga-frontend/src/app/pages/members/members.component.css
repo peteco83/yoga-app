@@ -135,6 +135,14 @@
   color: white;
 }
 
+.table-container {
+  /* Six columns at their natural width do not fit a phone: the table scrolls
+     inside this box instead of widening the document. */
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .members-table {
   width: 100%;
   max-width: 1000px;
@@ -276,4 +284,39 @@
   font-family: 'Playfair Display', serif;
   font-size: 2.5rem;
   color: #1f3a2d;
+}
+
+/* --- Phones --- */
+@media (max-width: 768px) {
+  :host {
+    /* 120px of top padding was room for the floating header on a desktop bar;
+       on a phone the bar is shorter and 120px is a third of the screen. */
+    padding: 96px 1rem 2rem;
+  }
+
+  .admin-title {
+    font-size: 1.8rem;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .member-form {
+    padding: 1rem;
+  }
+
+  .members-table {
+    /* Below this the name and notes columns crush into unreadable slivers;
+       the container scrolls instead. */
+    min-width: 640px;
+  }
+
+  .contact-messages {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }

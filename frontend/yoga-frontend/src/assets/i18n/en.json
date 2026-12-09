@@ -4,7 +4,10 @@
     "MEMBERS": "Members",
     "MESSAGES": "Messages",
     "LOGIN": "Login",
-    "ADMIN": "Admin access"
+    "ADMIN": "Admin access",
+    "MENU": "Main menu",
+    "OPEN_MENU": "Open menu",
+    "CLOSE_MENU": "Close menu"
   },
   "FORM": {
     "NAME_LABEL": "Full name",

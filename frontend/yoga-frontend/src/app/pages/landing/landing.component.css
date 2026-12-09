@@ -164,7 +164,9 @@
 
 .landing__hero-content h1 {
   font-family: 'Montserrat', 'Segoe UI', sans-serif;
-  font-size: clamp(3rem, 7vw, 5rem);
+  /* The 3rem floor below was 48px: wider than a 360px phone once the hero
+     padding and the longest word were taken into account. */
+  font-size: clamp(2.2rem, 8vw, 5rem);
   margin: 0.4rem auto;
   letter-spacing: -1px;
   color: #5a3f70;
@@ -336,7 +338,11 @@
 /* --- Typography --- */
 h2 {
   font-family: 'Montserrat', 'Segoe UI', sans-serif;
-  font-size: 2.5rem;
+  /* Fluid, not fixed at 40px: a German section title such as "Ein sanfter
+     Anfang in Münchenbuchsee" carries one unbreakable 13-letter word, and at
+     2.5rem that word alone was wider than the phone, pushing the document
+     sideways (Android shows that as a scrollbar; iOS hides it). */
+  font-size: clamp(1.6rem, 6.5vw, 2.5rem);
   font-weight: 600;
   color: #5a3f70;
   margin-bottom: 1.5rem;
@@ -655,13 +661,42 @@ h2 {
   .landing__intro,
   .landing__benefits,
   .landing__contact,
+  .landing__about,
   .landing__cta {
     padding-left: 5%;
     padding-right: 5%;
   }
 
+  .landing__cta {
+    /* 6rem of air above and below was sized for a desktop fold. */
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+
+  .landing__about-card {
+    padding: 1.75rem 1.25rem;
+  }
+
   .landing__hero {
     min-height: 80vh;
     padding: 3rem 0;
+  }
+
+  .landing__subtitle {
+    /* 3px of tracking on an uppercase pill is what made it wider than the
+       screen: at 360px the label has to give up some air. */
+    letter-spacing: 2px;
+    padding: 0.7rem 1.1rem;
+    font-size: 0.85rem;
+  }
+
+  .landing__hero-content p {
+    font-size: 1rem;
+    padding: 0 5%;
+  }
+
+  .button {
+    /* Touch targets and long German button labels ("Mitglied werden"). */
+    padding: 0.9rem 1.6rem;
   }
 }
