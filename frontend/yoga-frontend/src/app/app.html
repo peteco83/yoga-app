@@ -4,7 +4,9 @@
     [class.scrolled]="scrolled() || auth.isLoggedIn()"
     [class.menu-open]="menuOpen()"
   >
-    <a routerLink="/" class="app__brand" (click)="scrollToTop(); closeMenu()">Momkari Yoga</a>
+    <a [routerLink]="homePath()" class="app__brand" (click)="scrollToTop(); closeMenu()"
+      >Momkari Yoga</a
+    >
 
     @if (auth.isLoggedIn()) {
       <!--
@@ -20,7 +22,7 @@
         [attr.aria-label]="'NAV.MENU' | translate"
       >
         <a
-          routerLink="/"
+          [routerLink]="homePath()"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"
           (click)="closeMenu()"
@@ -44,9 +46,31 @@
 
     <div class="app__tools">
       <div class="app__lang-picker">
-        <button (click)="switchLanguage('en')" [class.active]="currentLang() === 'en'">EN</button>
-        <button (click)="switchLanguage('de')" [class.active]="currentLang() === 'de'">DE</button>
-        <button (click)="switchLanguage('es')" [class.active]="currentLang() === 'es'">ES</button>
+        @for (lang of langs; track lang) {
+          @if (publicPage()) {
+            <!--
+              A real link and not a button: /, /es and /en are separate pages
+              that Google indexes one by one, and a crawler can only follow an
+              href. routerLink keeps the click on the client.
+            -->
+            <a
+              [routerLink]="homePathFor(lang)"
+              [attr.hreflang]="lang"
+              [attr.lang]="lang"
+              [class.active]="currentLang() === lang"
+              (click)="closeMenu()"
+              >{{ lang | uppercase }}</a
+            >
+          } @else {
+            <button
+              type="button"
+              (click)="selectLanguage(lang)"
+              [class.active]="currentLang() === lang"
+            >
+              {{ lang | uppercase }}
+            </button>
+          }
+        }
       </div>
 
       @if (auth.isLoggedIn()) {

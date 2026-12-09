@@ -4,3 +4,7 @@ Allow: /
 # Admin area: no value for search engines.
 Disallow: /login
 Disallow: /admin
+
+# One entry per language: /, /es and /en. Spelled out here so a crawler does not
+# have to discover them from the language links alone.
+Sitemap: https://momkari.com/sitemap.xml

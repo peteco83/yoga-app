@@ -1,20 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="utf-8" />
-    <title>Momkari Yoga Studio — Children's yoga &amp; meditation in Münchenbuchsee</title>
+    <!--
+      This file is the template for the three prerendered pages (/, /es and
+      /en). Everything language dependent is written here in German, the
+      language of "/", and scripts/seo-postbuild.mjs rewrites it for the /es
+      and /en copies after the build: lang, title, description, canonical,
+      og:* and the inLanguage/description of the JSON-LD below.
+    -->
+    <title>Kinder-Yoga &amp; Meditation in Münchenbuchsee | Momkari</title>
     <meta
       name="description"
-      content="Playful children's yoga, mindful breathing and sound baths for rest, connection and joyful wellbeing in Münchenbuchsee."
+      content="Spielerisches Kinder-Yoga, Meditation und Klangbäder in Münchenbuchsee. Kleine Gruppen, ruhige Stunden und eine Probestunde zum Kennenlernen."
     />
     <meta name="theme-color" content="#f7f3ef" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Momkari Yoga Studio" />
+    <meta property="og:title" content="Kinder-Yoga &amp; Meditation in Münchenbuchsee | Momkari" />
     <meta
       property="og:description"
-      content="Playful children's yoga, meditation and sound baths in Münchenbuchsee."
+      content="Spielerisches Kinder-Yoga, Meditation und Klangbäder in Münchenbuchsee."
     />
     <meta property="og:site_name" content="Momkari Yoga Studio" />
+    <meta property="og:locale" content="de_CH" />
     <link rel="canonical" href="https://momkari.com/" />
     <meta property="og:url" content="https://momkari.com/" />
     <meta property="og:image" content="https://momkari.com/assets/images/og-cover.jpg" />
@@ -25,6 +33,16 @@
       content="A child playing a singing bowl on a panda mat in the Momkari yoga room."
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      The language versions of the site. Every page declares all of them plus
+      x-default, which is the German one: the studio is in Münchenbuchsee, so
+      that is the page a visitor gets when nothing else matches. These four
+      lines are identical on all three pages, as hreflang has to be reciprocal.
+    -->
+    <link rel="alternate" hreflang="de" href="https://momkari.com/" />
+    <link rel="alternate" hreflang="es" href="https://momkari.com/es/" />
+    <link rel="alternate" hreflang="en" href="https://momkari.com/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://momkari.com/" />
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -33,6 +51,42 @@
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700&display=swap"
       rel="stylesheet"
     />
+    <!--
+      Structured data: what the studio is, where it is and in which languages it
+      teaches. Street address, telephone and opening hours are deliberately
+      missing because they are not published anywhere yet; add them here (and in
+      scripts/seo-postbuild.mjs, which rewrites this block per language) once
+      they are. description and inLanguage are the only per-language fields.
+    -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["YogaStudio", "LocalBusiness"],
+        "@id": "https://momkari.com/#studio",
+        "name": "Momkari Yoga Studio",
+        "url": "https://momkari.com/",
+        "image": "https://momkari.com/assets/images/og-cover.jpg",
+        "logo": "https://momkari.com/favicon.svg",
+        "description": "Spielerisches Kinder-Yoga, Meditation und Klangbäder in Münchenbuchsee.",
+        "inLanguage": "de",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Münchenbuchsee",
+          "addressRegion": "Bern",
+          "addressCountry": "CH"
+        },
+        "areaServed": [
+          { "@type": "City", "name": "Münchenbuchsee" },
+          { "@type": "City", "name": "Bern" }
+        ],
+        "availableLanguage": ["de", "es", "en"],
+        "sameAs": [
+          "https://www.youtube.com/@Momkari-7",
+          "https://www.instagram.com/m.omkari_yoga_y_sonido/",
+          "https://www.instagram.com/m.omkari_kids/"
+        ]
+      }
+    </script>
   </head>
   <body>
     <app-root></app-root>

@@ -97,16 +97,27 @@ body {
   border-left: 1px solid rgba(0, 0, 0, 0.1); /* Very light separator */
 }
 
-.app__lang-picker button {
+/* Buttons in the admin area, links on the landing pages, which have one URL per
+   language and therefore get a real href to click and to follow. */
+.app__lang-picker button,
+.app__lang-picker a {
   background: none;
   border: none;
   cursor: pointer;
   font-size: 0.75rem;
   color: #ccc; /* Inactive color */
   transition: color 0.3s;
+  text-decoration: none;
+  letter-spacing: 0.02em;
 }
 
-.app__lang-picker button.active {
+.app__lang-picker button:hover,
+.app__lang-picker a:hover {
+  color: #5a3f70;
+}
+
+.app__lang-picker button.active,
+.app__lang-picker a.active {
   color: #5a3f70;
   font-weight: bold;
 }

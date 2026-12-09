@@ -42,11 +42,15 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "server": "src/main.server.ts",
             "tsConfig": "tsconfig.app.json",
+            // public/ is the icons plus the two crawler files, and nginx serves
+            // them as they are, so they are copied without being hashed or
+            // rewritten.
             "assets": [
               "src/assets",
               {
-                "glob": "*.{txt,ico,svg}",
+                "glob": "*.{txt,ico,svg,xml}",
                 "input": "public",
                 "output": "/"
               }
@@ -54,6 +58,10 @@
             "styles": [
               "src/styles.css"
             ],
+            // "static" prerenders every route that src/app/app.routes.server.ts
+            // marks as Prerender — the three landing pages — and leaves the admin
+            // area to the browser, so a crawler gets real copy instead of an
+            // empty <app-root>.
             "outputMode": "static",
             "security": {
               "allowedHosts": []

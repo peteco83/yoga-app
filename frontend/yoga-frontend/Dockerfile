@@ -5,6 +5,10 @@ COPY package*.json ./
 RUN npm ci --include=dev
 COPY . .
 RUN npm run build -- --configuration=production
+# The three prerendered pages leave the build with one shared <head>; this gives
+# each of them its own lang, title, canonical, og:* and JSON-LD, and fails the
+# build if a page still contains untranslated keys.
+RUN node scripts/seo-postbuild.mjs
 
 # Stage 2: Serve with Nginx
 FROM nginx:1.27-alpine
