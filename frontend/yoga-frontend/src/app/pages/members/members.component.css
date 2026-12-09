@@ -39,16 +39,26 @@
   z-index: 1;
 }
 
-.toolbar button {
+/*
+ * The refresh button used to be the only child of `.toolbar`, so it matched
+ * `.toolbar button`. It moved to `.toolbar-actions` and nobody moved the rule
+ * with it, so it was rendering with the browser's default button chrome next to
+ * the styled green ones: the same secondary look as Cancel instead.
+ */
+.toolbar-actions {
+  margin-bottom: 1.25rem;
+}
+
+.toolbar-actions button {
   padding: 0.6rem 1rem;
   border-radius: 10px;
   border: none;
-  background: #3b82f6;
-  color: white;
+  background: #f3f4f6;
+  color: #1f2937;
   cursor: pointer;
 }
 
-.toolbar button:disabled {
+.toolbar-actions button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
